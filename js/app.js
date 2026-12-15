@@ -50,11 +50,17 @@ const SIP=[["Minum","Angkat gelas dan minum beberapa teguk."],["Jauhkan gelas","
 const SIP_WATER=[80,60,60,50];
 const AUDIO={bismillah:"./assets/audio/bismillah.mp3",alhamdulillah:"./assets/audio/alhamdulillah.mp3",dua:"./assets/audio/doa-setelah-makan-tirmidzi-3458.mp3"};
 const FB_AUDIO={benar:"./assets/audio/feedback/benar.MP3",cobaLagi:"./assets/audio/feedback/coba-lagi.MP3",misiSelesai:"./assets/audio/feedback/misi-selesai.MP3",permainanSelesai:"./assets/audio/feedback/permainan-selesai.MP3"};
-const NARRATION_RATE=0.88;
+/* Tempo putar narasi. Uji cepat tanpa mengubah kode: tambahkan ?tempo=1.3 pada alamat game. */
+const NARRATION_RATE=(()=>{try{const t=parseFloat(new URLSearchParams(location.search).get("tempo"));if(t>=0.5&&t<=2)return t}catch(e){}return 1.25})();
 const state={screen:"home",mission:0,activity:0,feedback:"",feedbackGood:false,feedbackBad:false,step:0,sequence:[],sel:null,audioPlaying:false,narrationPlaying:false,audioHeard:false,bismillahSelected:false};
 let activeAudio=null,activeNarration=null,activeFeedback=null;
 /* Narasi pilihan: setelah petunjuk selesai, tiap pilihan dibacakan berurutan dan tombolnya menyala. Berkas: narasi/<nama>.MP3 (bila belum ada, tombol tetap menyala sebentar). */
 const OPT_NARR={10:["aktivitas-11-pilihan-1","aktivitas-11-pilihan-2"]};let optTok=0;
+/* Rangkaian narasi lanjutan per aktivitas: [{f:berkas, g:indeks tombol yang menyala atau -1}]. Aktivitas 20: soal lalu dua jawaban tiap langkah (benar = data-stepchoice 1). */
+function optSeq(id){
+ if(OPT_NARR[id]){const l=OPT_NARR[id];return choiceOrder(l.length,"c").map(i=>({f:l[i],g:i}))}
+ if(id===19){const p="aktivitas-20-langkah-"+(Math.min(state.step,3)+1);return [{f:p+"-soal",g:-1}].concat(choiceOrder(2,"q"+state.step).map(i=>({f:p+(i===0?"-benar":"-salah"),g:1-i})))}
+ return null}
 const blank=()=>({completedActivities:[],completedMissions:[],unlockedMissions:[0],finished:false});
 const load=()=>{try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return blank()}};
 let progress=load();
@@ -80,11 +86,11 @@ ROOT.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){if(t
 
 /* ===== Audio ===== */
 function stopOne(a){if(a){a.pause();a.currentTime=0}}
-function glowOpt(i){state.glow=i;document.querySelectorAll(".choice.speak").forEach(b=>b.classList.remove("speak"));if(i>=0){const b=document.querySelector('.choice[data-choice="'+i+'"]');if(b)b.classList.add("speak")}}
-function narrateOptions(id,k,tok){const list=OPT_NARR[id],ord=list?choiceOrder(list.length,"c"):[];
+function glowOpt(i){state.glow=i;document.querySelectorAll(".choice.speak").forEach(b=>b.classList.remove("speak"));if(i>=0){const b=document.querySelector('.choice[data-choice="'+i+'"],.choice[data-stepchoice="'+i+'"]');if(b)b.classList.add("speak")}}
+function narrateOptions(id,k,tok){const seq=optSeq(id);
  if(tok!==optTok)return;
- if(!list||k>=list.length){glowOpt(-1);state.narrationPlaying=false;activeNarration=null;paintNarr();return}
- glowOpt(ord[k]);const a=new Audio("./assets/audio/narasi/"+list[ord[k]]+".MP3");
+ if(!seq||k>=seq.length){glowOpt(-1);state.narrationPlaying=false;activeNarration=null;paintNarr();return}
+ glowOpt(seq[k].g);const a=new Audio("./assets/audio/narasi/"+seq[k].f+".MP3");
  a.playbackRate=NARRATION_RATE;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;activeNarration=a;state.narrationPlaying=true;paintNarr();
  let done=false;const next=()=>{if(done)return;done=true;setTimeout(()=>narrateOptions(id,k+1,tok),350)};
  const miss=()=>{if(activeNarration===a)activeNarration=null;setTimeout(next,1800)};
@@ -95,9 +101,10 @@ function playNarration(){
  stopOne(activeFeedback);activeFeedback=null;
  if(activeNarration){if(state.narrationPlaying){activeNarration.pause();state.narrationPlaying=false;paintNarr()}else activeNarration.play().then(()=>{state.narrationPlaying=true;paintNarr()}).catch(()=>say("Audio petunjuk belum dapat dilanjutkan.","bad"));return}
  if(activeAudio){stopOne(activeAudio);activeAudio=null;state.audioPlaying=false}
+ if(aid()===19&&state.step>0){state.narrationPlaying=true;narrateOptions(19,0,++optTok);return}
  const n=String(state.mission*5+state.activity+1).padStart(2,"0");const a=new Audio("./assets/audio/narasi/aktivitas-"+n+".MP3");
  a.playbackRate=NARRATION_RATE;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;activeNarration=a;state.narrationPlaying=true;
- a.addEventListener("ended",()=>{activeNarration=null;const nid=aid();if(OPT_NARR[nid])narrateOptions(nid,0,++optTok);else{state.narrationPlaying=false;paintNarr()}});
+ a.addEventListener("ended",()=>{activeNarration=null;const nid=aid();if(optSeq(nid))narrateOptions(nid,0,++optTok);else{state.narrationPlaying=false;paintNarr()}});
  a.addEventListener("error",()=>{state.narrationPlaying=false;activeNarration=null;paintNarr();say("Rekaman petunjuk belum tersedia.","bad")});
  a.play().then(paintNarr).catch(()=>{state.narrationPlaying=false;activeNarration=null;paintNarr();say("Narasi belum dapat diputar.","bad")})}
 function audioFile(){const m=state.mission,a=state.activity;if(m===0&&(a===1||a===4))return AUDIO.bismillah;if(m===4&&a===0)return AUDIO.alhamdulillah;if(m===4&&(a===2||a===3))return AUDIO.dua;return null}
