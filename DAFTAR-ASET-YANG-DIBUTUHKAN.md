@@ -91,52 +91,13 @@ Keduanya berfungsi, tetapi tidak segaya 3D Gemini seperti gambar lain. Boleh dip
 
 Peringatan: generator gambar sering salah menulis huruf Arab. Periksa hasilnya huruf demi huruf (ا ل ل ّ َ ه). Bila ragu, pertahankan versi buatan kode.
 
-### B2. [OPSIONAL] Gambar untuk jawaban salah di Tantangan Adab (aktivitas 20)
-Sekarang tiap langkah menampilkan satu gambar di atas dan dua jawaban teks. Agar jawaban juga berupa gambar:
+### B2. SELESAI — gambar jawaban Tantangan Adab (aktivitas 20)
+Tiap langkah kini menampilkan dua jawaban bergambar (gambar jawaban benar tidak lagi dipajang di atas soal, supaya tidak membocorkan jawaban): `a08-kanan`/`a08-kiri`, `a17-luar`/`a17-dalam`, `a18-1`/`a18-terus`, `a19-tunggu`/`a19-langsung`. Gambar `a18-terus.webp` (minum terus tanpa jeda) sudah dibuat dan terpasang.
 
-| Langkah | Gambar jawaban salah | Status |
-|---|---|---|
-| 1. Tangan saat makan | `a08-kiri.webp` | Sudah ada |
-| 2. Bernapas saat minum | `a17-dalam.webp` | Sudah ada |
-| 3. Cara minum | `a18-terus.webp` (minum terus tanpa jeda) | **Perlu dibuat** |
-| 4. Makanan panas | `a19-langsung.webp` | Sudah ada |
+### B3. SELESAI — ikon dan pratinjau tautan
+Dibuat dari ikon dan gambar pratinjau versi P’Nata yang Anda kirim. Berkas di akar repo: `favicon.png` (32), `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (180), `og-image.jpg` (1200×630, judul ditambahkan lewat kode), dan `manifest.json`. Tag-nya sudah dipasang di `index.html`. Gambar induk disimpan di `assets/brand/`.
 
-Jadi hanya 1 gambar baru, WebP 512×512 dengan gaya yang sama. Perubahan kodenya perlu saya kerjakan.
-
-**Prompt `a18-terus.webp`** (chat Gemini baru, lampirkan hanya `a18-1.webp` sebagai acuan gaya):
-
-> Buat gambar persegi 1:1 dengan gaya, pencahayaan, warna, dan latar meja kayu krem yang sama persis seperti gambar acuan. Tampilkan tangan kanan seorang anak kecil memegang gelas krem berbibir biru yang sama, sedang dimiringkan sangat tinggi seolah diminum terus tanpa berhenti. Susu di dalam gelas tinggal sedikit di dasar, dan dua tetes susu mengalir di sisi gelas. Hanya tangan dan gelas yang terlihat, tanpa wajah, tanpa badan, tanpa teks, tanpa gelembung ucapan. Komposisi sama dengan gambar acuan: gelas di tengah, tangan di sisi kanan bawah.
-
-Setelah jadi: potong persegi, ubah ke WebP 512×512, lalu kirim ke saya. Cek dua hal: gelas tidak berubah bentuk atau warna, dan tidak ada wajah.
-
-### B3. [DISARANKAN] Ikon dan pratinjau tautan
-`index.html` belum punya favicon, ikon layar utama, atau gambar pratinjau, sehingga tab browser memakai ikon bawaan dan tautan yang dibagikan lewat WhatsApp tampil polos. Belum ada di kode, jadi tautannya saya pasang setelah berkasnya ada.
-
-| Berkas | Ukuran | Fungsi |
-|---|---|---|
-| `favicon.png` | 32×32 | Ikon tab browser |
-| `icon-192.png` | 192×192 | Ikon layar utama Android |
-| `icon-512.png` | 512×512 | Ikon layar utama dan splash |
-| `apple-touch-icon.png` | 180×180 | Ikon layar utama iPhone dan iPad |
-| `og-image.png` | 1200×630 | Pratinjau saat tautan dibagikan |
-
-Bahan: logo atau ikon P’Nata yang sudah Anda punya, atau salah satu ikon misi (`m1.webp` sampai `m5.webp`).
-
-Cukup buat **2 gambar induk**. Ukuran lain saya buat dari gambar induk itu, lalu saya pasang tautannya di `index.html`.
-
-**1. Ikon induk 1024×1024** (lampirkan `m4.webp` atau logo P’Nata sebagai acuan gaya):
-
-> Buat ikon aplikasi persegi 1:1, 1024×1024, gaya 3D lembut pastel seperti gambar acuan. Satu objek besar di tengah: gelas krem berbibir biru dengan sendok merah muda bertitik warna di sampingnya, di atas lingkaran krem keemasan. Latar mint polos yang halus. Objek memenuhi sekitar 70 persen kanvas dengan tepi aman yang lega di sekelilingnya. Tanpa teks, tanpa huruf, tanpa wajah, tanpa bayangan jatuh yang panjang.
-
-Alasan tanpa teks: ikon sekecil 32 piksel membuat huruf tidak terbaca. Kalau Anda ingin memakai logo P’Nata yang sudah ada, lampirkan logonya dan ganti kalimat objek dengan: “Letakkan logo terlampir apa adanya di tengah, di atas latar mint polos, tanpa mengubah bentuk dan warnanya.”
-
-**2. Gambar pratinjau, lanskap 16:9** (lampirkan `g1-pembuka-l.webp` sebagai acuan gaya):
-
-> Buat gambar lanskap 16:9 dengan gaya pastel 3D yang sama seperti gambar acuan: meja kayu krem dengan piring, mangkuk kecil, gelas krem berbibir biru, dan sendok merah muda tertata rapi. Biarkan sepertiga bagian kiri gambar lapang dan polos untuk tempat judul. Tanpa teks, tanpa wajah, tanpa tangan.
-
-Judul “Yuk Belajar Adab Makan” saya tambahkan sendiri dengan huruf yang sama seperti di game, karena teks yang dibuat generator gambar sering salah eja.
-
-Setelah dua gambar induk ada, saya buatkan `favicon.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, dan `og-image.png` (1200×630).
+Catatan: tautan gambar pratinjau memakai alamat lengkap `https://khusnajulidar.github.io/adab-makan-game/og-image.jpg`. Kalau alamat game berubah, ubah juga tag `og:url` dan `og:image` di `index.html`. WhatsApp menyimpan pratinjau lama beberapa hari, jadi tautan yang pernah dibagikan sebelumnya mungkin belum menampilkan gambar baru.
 
 ### B4. Sudah memadai, hanya perlu ditinjau
 - Ikon misi `m1.webp` sampai `m5.webp`: belum pernah ditinjau saat misi terbuka (di peta, misi terkunci menampilkan gembok).
@@ -157,5 +118,5 @@ Setelah dua gambar induk ada, saya buatkan `favicon.png`, `icon-192.png`, `icon-
 1. Pilih suara laki-laki dan buat contoh 3 kalimat (lihat checklist suara).
 2. Buat 2 berkas pilihan aktivitas 11 (A2) bersama 25 narasi dan 4 umpan balik (A1).
 3. Lengkapi catatan pemeriksaan bacaan Arab (A3).
-4. Bila ingin, siapkan A4, B2, B3, dan ganti gambar B1.
+4. Bila ingin, ganti gambar B1.
 5. Uji di HP atau tablet sungguhan: seret-lepas, suara, dan ukuran sentuh.

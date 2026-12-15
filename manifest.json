@@ -1,0 +1,26 @@
+{
+  "name": "P’Nata – Yuk Belajar Adab Makan",
+  "short_name": "Adab Makan",
+  "description": "Game edukasi interaktif untuk anak usia 3–4 tahun.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F0DE",
+  "theme_color": "#167d78",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

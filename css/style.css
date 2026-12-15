@@ -250,3 +250,5 @@ button:disabled{cursor:not-allowed}
 .choice.speak{background:linear-gradient(#FFF7D8,#FFE59E);box-shadow:0 0 0 5px var(--orange),0 0 28px 10px rgba(255,190,70,.8),0 8px 0 5px rgba(217,130,42,.35);animation:speakpulse .8s ease-in-out infinite alternate}
 @keyframes speakpulse{from{transform:scale(1)}to{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.choice.speak{animation:none}}
+/* aktivitas 20: jawaban bergambar (gambar jawaban benar tidak lagi dipajang di atas soal) */
+.ch .choices.compact .art{max-width:none;--am:min(25vh,230px)}
