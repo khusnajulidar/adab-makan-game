@@ -246,3 +246,7 @@ button:disabled{cursor:not-allowed}
 /* aktivitas 7 langkah 1: adegan lebih kecil agar dua pilihan tangan muat tanpa menggulir */
 .scene.xs{--h:min(20vh,200px)}
 @media (orientation:portrait){.scene.pv.xs{width:min(56vw,22vh,240px)}}
+/* pilihan yang sedang dibacakan menyala */
+.choice.speak{background:linear-gradient(#FFF7D8,#FFE59E);box-shadow:0 0 0 5px var(--orange),0 0 28px 10px rgba(255,190,70,.8),0 8px 0 5px rgba(217,130,42,.35);animation:speakpulse .8s ease-in-out infinite alternate}
+@keyframes speakpulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.choice.speak{animation:none}}

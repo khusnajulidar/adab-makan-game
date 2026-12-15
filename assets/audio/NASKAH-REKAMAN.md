@@ -43,6 +43,15 @@ Dokumen kerja untuk pengisi suara dan pemeriksa. Rekaman belum dibuat. Naskah bo
 | `aktivitas-24.mp3` | “Dengarkan kembali doa setelah makan. Lalu, pilih bacaan yang tadi kamu dengarkan.” |
 | `aktivitas-25.mp3` | “Yuk, rapikan perlengkapan makan. Letakkan piring, gelas, dan sendok pada tempatnya.” |
 
+## Naskah narasi pilihan jawaban
+
+Setelah tombol DENGARKAN PETUNJUK selesai memutar petunjuk, game otomatis membacakan tiap pilihan secara berurutan dan tombol pilihannya menyala. Gunakan suara dan pengaturan yang sama dengan narasi aktivitas. Bila berkas belum ada, tombol tetap menyala sekitar 2 detik tanpa suara.
+
+| File | Naskah |
+|---|---|
+| `aktivitas-11-pilihan-1.MP3` | “Alhamdulillah, makanan ini nikmat dari Allah.” |
+| `aktivitas-11-pilihan-2.MP3` | “Makanan ini jelek.” |
+
 ## Naskah umpan balik
 
 | File | Naskah |

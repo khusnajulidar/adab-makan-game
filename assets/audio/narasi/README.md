@@ -31,3 +31,8 @@ Unggah file MP3 dengan nama persis seperti berikut:
 - `aktivitas-25.mp3`
 
 Gunakan suara Rina dengan tempo lebih lambat dan artikulasi yang jelas, konsisten untuk seluruh rekaman. Jangan letakkan rekaman tilawah Arab di folder ini; audio Arab disimpan terpisah di `assets/audio/`.
+
+Narasi pilihan jawaban (diputar otomatis setelah petunjuk aktivitas 11, tombol pilihan menyala):
+
+- `aktivitas-11-pilihan-1.MP3` — “Alhamdulillah, makanan ini nikmat dari Allah.”
+- `aktivitas-11-pilihan-2.MP3` — “Makanan ini jelek.”

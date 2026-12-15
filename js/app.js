@@ -27,7 +27,7 @@ const missions = [
   ["Jika Tidak Suka Makanan","Jika tidak suka makanan, bagaimana sikap kita?",["Tidak mencela makanan","Menghina makanan"],0,"choice"],
   ["Ambil Secukupnya","Pilih porsi yang sesuai. Kamu boleh menambah jika masih lapar.",["Porsi secukupnya","Mengambil terlalu banyak"],0,"choice"],
   ["Jangan Menyia-nyiakan Makanan","Apa yang dilakukan pada makanan yang masih aman disimpan?",["Simpan dengan bantuan orang dewasa","Buang begitu saja"],0,"choice"],
-  ["Makanan adalah Nikmat Allah","Siapakah yang memberi kita rezeki makanan?",["Allah","Mainan"],0,"choice"]]},
+  ["Makanan adalah Nikmat Allah","Siapakah yang memberi kita rezeki makanan?",["Allah","Matahari"],0,"choice"]]},
  {title:"Adab Saat Makan dan Minum",items:[
   ["Minum dengan Tangan Kanan","Pilih tangan yang digunakan untuk memegang gelas.",["Tangan kiri","Tangan kanan"],1,"choice"],
   ["Jangan Bernapas ke Dalam Gelas","Pilih kebiasaan yang tepat saat minum.",["Bernapas di luar gelas","Bernapas ke dalam gelas"],0,"choice"],
@@ -42,7 +42,7 @@ const missions = [
   ["Meja Makan Rapi","Letakkan perlengkapan makan pada tempatnya.",["Piring","Gelas","Sendok"],0,"tidy"]]}
 ];
 /* Kode gambar (assets/images/<kode>.webp). Bila berkas belum ada, tampil kartu pengganti bertuliskan nama. */
-const CH_ART={2:["a03-sebelum","a03-selesai"],5:["a06-kiri","a06-kanan"],7:["a08-kanan","a08-kiri"],11:["a12-benar","a12-salah"],12:["a13-cukup","a13-banyak"],13:["a14-simpan","a14-buang"],15:["a16-kiri","a16-kanan"],16:["a17-luar","a17-dalam"],18:["a19-tunggu","a19-langsung"],21:["a03-selesai","a22-malam"]};
+const CH_ART={2:["a03-sebelum","a03-selesai"],5:["a06-kiri","a06-kanan"],7:["a08-kanan","a08-kiri"],11:["a12-benar","a12-salah"],12:["a13-cukup","a13-banyak"],13:["a14-simpan","a14-buang"],15:["a16-kiri","a16-kanan"],16:["a17-luar","a17-dalam"],14:["a15-allah","a15-matahari"],18:["a19-tunggu","a19-langsung"],21:["a03-selesai","a22-malam"]};
 const SEQ_ART={3:["a04-1","a04-2","a04-3"],24:["a25-piring","a25-gelas","a25-sendok"]};
 const CHAL=[["Saat makan, gunakan tangan…","Tangan kanan","Tangan kiri","a08-kanan"],["Saat ingin bernapas ketika minum…","Jauhkan gelas dari mulut terlebih dahulu","Bernapas ke dalam gelas","a17-luar"],["Saat minum, lakukan…","Minum beberapa tegukan dengan jeda","Minum terus tanpa jeda","a18-1"],["Jika makanan masih panas…","Tunggu sampai aman untuk dimakan","Langsung dimakan","a19-tunggu"]];
 const CHL=["Tangan kanan","Jauhkan gelas","Beberapa tegukan","Tunggu aman"];
@@ -53,6 +53,8 @@ const FB_AUDIO={benar:"./assets/audio/feedback/benar.MP3",cobaLagi:"./assets/aud
 const NARRATION_RATE=0.88;
 const state={screen:"home",mission:0,activity:0,feedback:"",feedbackGood:false,feedbackBad:false,step:0,sequence:[],sel:null,audioPlaying:false,narrationPlaying:false,audioHeard:false,bismillahSelected:false};
 let activeAudio=null,activeNarration=null,activeFeedback=null;
+/* Narasi pilihan: setelah petunjuk selesai, tiap pilihan dibacakan berurutan dan tombolnya menyala. Berkas: narasi/<nama>.MP3 (bila belum ada, tombol tetap menyala sebentar). */
+const OPT_NARR={10:["aktivitas-11-pilihan-1","aktivitas-11-pilihan-2"]};let optTok=0;
 const blank=()=>({completedActivities:[],completedMissions:[],unlockedMissions:[0],finished:false});
 const load=()=>{try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return blank()}};
 let progress=load();
@@ -78,15 +80,24 @@ ROOT.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){if(t
 
 /* ===== Audio ===== */
 function stopOne(a){if(a){a.pause();a.currentTime=0}}
-function stopAll(){stopOne(activeAudio);stopOne(activeNarration);stopOne(activeFeedback);activeAudio=activeNarration=activeFeedback=null;state.audioPlaying=false;state.narrationPlaying=false}
-function playFeedback(kind){const f=FB_AUDIO[kind];if(!f)return;stopOne(activeAudio);activeAudio=null;state.audioPlaying=false;stopOne(activeNarration);activeNarration=null;state.narrationPlaying=false;stopOne(activeFeedback);const a=new Audio(f);activeFeedback=a;a.addEventListener("ended",()=>{if(activeFeedback===a)activeFeedback=null});a.addEventListener("error",()=>{if(activeFeedback===a)activeFeedback=null});a.play().catch(()=>{if(activeFeedback===a)activeFeedback=null})}
+function glowOpt(i){state.glow=i;document.querySelectorAll(".choice.speak").forEach(b=>b.classList.remove("speak"));if(i>=0){const b=document.querySelector('.choice[data-choice="'+i+'"]');if(b)b.classList.add("speak")}}
+function narrateOptions(id,k,tok){const list=OPT_NARR[id];
+ if(tok!==optTok)return;
+ if(!list||k>=list.length){glowOpt(-1);state.narrationPlaying=false;activeNarration=null;paintNarr();return}
+ glowOpt(k);const a=new Audio("./assets/audio/narasi/"+list[k]+".MP3");
+ a.playbackRate=NARRATION_RATE;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;activeNarration=a;state.narrationPlaying=true;paintNarr();
+ let done=false;const next=()=>{if(done)return;done=true;setTimeout(()=>narrateOptions(id,k+1,tok),350)};
+ const miss=()=>{if(activeNarration===a)activeNarration=null;setTimeout(next,1800)};
+ a.addEventListener("ended",next);a.addEventListener("error",miss);a.play().catch(miss)}
+function stopAll(){optTok++;glowOpt(-1);stopOne(activeAudio);stopOne(activeNarration);stopOne(activeFeedback);activeAudio=activeNarration=activeFeedback=null;state.audioPlaying=false;state.narrationPlaying=false}
+function playFeedback(kind){const f=FB_AUDIO[kind];if(!f)return;optTok++;glowOpt(-1);stopOne(activeAudio);activeAudio=null;state.audioPlaying=false;stopOne(activeNarration);activeNarration=null;state.narrationPlaying=false;paintNarr();stopOne(activeFeedback);const a=new Audio(f);activeFeedback=a;a.addEventListener("ended",()=>{if(activeFeedback===a)activeFeedback=null});a.addEventListener("error",()=>{if(activeFeedback===a)activeFeedback=null});a.play().catch(()=>{if(activeFeedback===a)activeFeedback=null})}
 function playNarration(){
  stopOne(activeFeedback);activeFeedback=null;
  if(activeNarration){if(state.narrationPlaying){activeNarration.pause();state.narrationPlaying=false;paintNarr()}else activeNarration.play().then(()=>{state.narrationPlaying=true;paintNarr()}).catch(()=>say("Audio petunjuk belum dapat dilanjutkan.","bad"));return}
  if(activeAudio){stopOne(activeAudio);activeAudio=null;state.audioPlaying=false}
  const n=String(state.mission*5+state.activity+1).padStart(2,"0");const a=new Audio("./assets/audio/narasi/aktivitas-"+n+".MP3");
  a.playbackRate=NARRATION_RATE;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;activeNarration=a;state.narrationPlaying=true;
- a.addEventListener("ended",()=>{state.narrationPlaying=false;activeNarration=null;paintNarr()});
+ a.addEventListener("ended",()=>{activeNarration=null;const nid=aid();if(OPT_NARR[nid])narrateOptions(nid,0,++optTok);else{state.narrationPlaying=false;paintNarr()}});
  a.addEventListener("error",()=>{state.narrationPlaying=false;activeNarration=null;paintNarr();say("Rekaman petunjuk belum tersedia.","bad")});
  a.play().then(paintNarr).catch(()=>{state.narrationPlaying=false;activeNarration=null;paintNarr();say("Narasi belum dapat diputar.","bad")})}
 function audioFile(){const m=state.mission,a=state.activity;if(m===0&&(a===1||a===4))return AUDIO.bismillah;if(m===4&&a===0)return AUDIO.alhamdulillah;if(m===4&&(a===2||a===3))return AUDIO.dua;return null}
@@ -103,10 +114,10 @@ const audioBtnText=()=>state.audioPlaying?I.pause+"JEDA":state.audioHeard?I.repl
 function paintNarr(){const b=document.querySelector(".narr");if(b)b.innerHTML=(state.narrationPlaying?I.pause+"JEDA PETUNJUK":I.play+"DENGARKAN PETUNJUK")}
 
 /* ===== Navigasi ===== */
-function resetStep(){state.feedback="";state.feedbackGood=false;state.feedbackBad=false;state.step=0;state.sequence=[];state.sel=null;state.audioHeard=false;state.bismillahSelected=false}
+function resetStep(){state.trayOrder=null;state.feedback="";state.feedbackGood=false;state.feedbackBad=false;state.step=0;state.sequence=[];state.sel=null;state.audioHeard=false;state.bismillahSelected=false}
 function go(screen){stopAll();state.screen=screen;resetStep();render()}
 function render(){({home,instructions,map,activity:renderActivity,"mission-done":missionDone,"game-done":gameDone})[state.screen]()}
-const shell=(cls,inner,deco="stars-deco")=>{ROOT.innerHTML='<section class="screen '+cls+'">'+(deco?'<span class="'+deco+'"></span>':"")+inner+'</section>'};
+const shell=(cls,inner,deco="stars-deco")=>{ROOT.innerHTML='<section class="screen '+cls+'">'+(deco?'<span class="'+deco+'"></span>':"")+inner+'</section>';if(state.glow>=0)glowOpt(state.glow)};
 const backBtn=(action,label="Kembali")=>'<button class="round" data-action="'+action+'" aria-label="'+label+'">'+I.back+'</button>';
 
 function home(){shell("bg-g1",'<div class="home"><div class="home-text"><h1 class="logo">P’Nata</h1><p class="sub">Yuk Belajar<br>Adab Makan</p><p class="small">Untuk anak usia 3–4 tahun</p></div><div class="home-cta"><button class="btn" data-action="start">Mulai</button></div></div>')}
@@ -130,11 +141,13 @@ function choicesUI(d,id,lock=false){const cmp=d[4]==="dua-choice"||d[4]==="audio
 function audioBtn(label){return '<button class="btn orange audio-btn" data-action="audio">'+audioBtnText()+(label?" "+label:"")+'</button>'}
 function sceneUI(img,fb,hots,sm,pcode=""){return '<div class="scene'+(sm?' sm'+(sm==="xs"?' xs':''):'')+(pcode?' pv':'')+(img==="s3-wadah"?' dish':'')+'">'+art(img,"Meja makan","wide",null,fb,pcode)+hots+'</div>'}
 function hotspots(near,far){return '<button class="hot near" '+near+' aria-label="Makanan dekat anak"></button><button class="hot far" '+far+' aria-label="Makanan dekat orang tua"></button>'}
+/* Urutan gambar di baki diacak (tidak pernah sama dengan urutan benar) dan tetap stabil selama aktivitas berlangsung. */
+function trayOrder(n){if(!state.trayOrder||state.trayOrder.length!==n){let o;do{o=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}}while(n>1&&o.every((v,i)=>v===i));state.trayOrder=o}return state.trayOrder}
 function sequenceUI(d,id){const list=d[2],tidy=d[4]==="tidy",codes=SEQ_ART[id];
  const names=tidy?["Tempat piring","Tempat gelas","Tempat sendok"]:list.map((_,i)=>"Urutan "+(i+1));
  const slots=list.map((_,i)=>{const v=state.sequence[i];return '<button type="button" class="slot '+(tidy?"m"+i+" ":"")+(v!==undefined?"filled":"")+'" data-slot="'+i+'" aria-label="'+names[i]+'">'+(v!==undefined?art(codes[v],list[v])+'<span class="cap">'+esc(list[v])+'</span>':'<span class="n">'+(i+1)+'</span><span class="cap">'+(tidy?names[i]:"")+'</span>')+'</button>'}).join("");
  /* Gambar yang sudah dipasang tetap menempati kotaknya (disembunyikan), jadi gambar lain tidak bergeser. */
- const tray=list.map((v,i)=>{const placed=state.sequence.includes(i);return '<button class="pick '+(placed?"placed":state.sel===i?"sel":"")+'" data-seq="'+i+'" '+(placed?'tabindex="-1" aria-hidden="true" disabled':'aria-label="Seret '+esc(v)+'"')+'>'+art(codes[i],v)+'<span>'+esc(v)+'</span></button>'}).join("");
+ const tray=trayOrder(list.length).map(i=>{const v=list[i];const placed=state.sequence.includes(i);return '<button class="pick '+(placed?"placed":state.sel===i?"sel":"")+'" data-seq="'+i+'" '+(placed?'tabindex="-1" aria-hidden="true" disabled':'aria-label="Seret '+esc(v)+'"')+'>'+art(codes[i],v)+'<span>'+esc(v)+'</span></button>'}).join("");
  return '<div class="board"><div class="slots'+(tidy?" mat":"")+'">'+slots+'</div><p class="instr">'+(tidy?"Seret satu perlengkapan ke tempat yang sesuai.":"Seret satu gambar ke tempat urutannya.")+'</p><div class="tray">'+tray+'</div></div>'}
 function preMealUI(){const c=isDone(),b=state.bismillahSelected||c,a=state.audioHeard||c;
  const row=(on,inner)=>'<div class="stepline">'+inner+'<span class="check '+(on?"on":"")+'">'+I.check+'</span></div>';
