@@ -81,10 +81,10 @@ ROOT.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){if(t
 /* ===== Audio ===== */
 function stopOne(a){if(a){a.pause();a.currentTime=0}}
 function glowOpt(i){state.glow=i;document.querySelectorAll(".choice.speak").forEach(b=>b.classList.remove("speak"));if(i>=0){const b=document.querySelector('.choice[data-choice="'+i+'"]');if(b)b.classList.add("speak")}}
-function narrateOptions(id,k,tok){const list=OPT_NARR[id];
+function narrateOptions(id,k,tok){const list=OPT_NARR[id],ord=list?choiceOrder(list.length,"c"):[];
  if(tok!==optTok)return;
  if(!list||k>=list.length){glowOpt(-1);state.narrationPlaying=false;activeNarration=null;paintNarr();return}
- glowOpt(k);const a=new Audio("./assets/audio/narasi/"+list[k]+".MP3");
+ glowOpt(ord[k]);const a=new Audio("./assets/audio/narasi/"+list[ord[k]]+".MP3");
  a.playbackRate=NARRATION_RATE;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;activeNarration=a;state.narrationPlaying=true;paintNarr();
  let done=false;const next=()=>{if(done)return;done=true;setTimeout(()=>narrateOptions(id,k+1,tok),350)};
  const miss=()=>{if(activeNarration===a)activeNarration=null;setTimeout(next,1800)};
@@ -114,7 +114,7 @@ const audioBtnText=()=>state.audioPlaying?I.pause+"JEDA":state.audioHeard?I.repl
 function paintNarr(){const b=document.querySelector(".narr");if(b)b.innerHTML=(state.narrationPlaying?I.pause+"JEDA PETUNJUK":I.play+"DENGARKAN PETUNJUK")}
 
 /* ===== Navigasi ===== */
-function resetStep(){state.trayOrder=null;state.feedback="";state.feedbackGood=false;state.feedbackBad=false;state.step=0;state.sequence=[];state.sel=null;state.audioHeard=false;state.bismillahSelected=false}
+function resetStep(){state.trayOrder=null;state.ord=null;state.feedback="";state.feedbackGood=false;state.feedbackBad=false;state.step=0;state.sequence=[];state.sel=null;state.audioHeard=false;state.bismillahSelected=false}
 function go(screen){stopAll();state.screen=screen;resetStep();render()}
 function render(){({home,instructions,map,activity:renderActivity,"mission-done":missionDone,"game-done":gameDone})[state.screen]()}
 const shell=(cls,inner,deco="stars-deco")=>{ROOT.innerHTML='<section class="screen '+cls+'">'+(deco?'<span class="'+deco+'"></span>':"")+inner+'</section>';if(state.glow>=0)glowOpt(state.glow)};
@@ -137,12 +137,14 @@ const isDone=()=>progress.completedActivities.includes(aid());
 function choiceBtn(d,i,id,extra=""){const v=d[2][i],ar=isAr(v),imgs=CH_ART[id];
  if(imgs)return '<button class="choice" data-choice="'+i+'" '+extra+'>'+art(imgs[i],v)+'<span class="lab">'+esc(v)+'</span></button>';
  return '<button class="choice txt" data-choice="'+i+'" '+extra+'><span class="lab'+(ar?' arabic'+(v.length>20?' long':'')+'" dir="rtl" lang="ar':'')+'">'+v+'</span></button>'}
-function choicesUI(d,id,lock=false){const cmp=d[4]==="dua-choice"||d[4]==="audio-choice";const stack=!CH_ART[id]&&d[2].some(v=>v.length>14);return '<div class="choices c'+Math.min(2,d[2].length)+(stack?' stack':'')+(cmp?' compact':'')+'">'+d[2].map((_,i)=>choiceBtn(d,i,id,lock&&!state.audioHeard?"disabled":"")).join("")+'</div>'}
+function choicesUI(d,id,lock=false){const cmp=d[4]==="dua-choice"||d[4]==="audio-choice";const stack=!CH_ART[id]&&d[2].some(v=>v.length>14);return '<div class="choices c'+Math.min(2,d[2].length)+(stack?' stack':'')+(cmp?' compact':'')+'">'+choiceOrder(d[2].length,"c").map(i=>choiceBtn(d,i,id,lock&&!state.audioHeard?"disabled":"")).join("")+'</div>'}
 function audioBtn(label){return '<button class="btn orange audio-btn" data-action="audio">'+audioBtnText()+(label?" "+label:"")+'</button>'}
 function sceneUI(img,fb,hots,sm,pcode=""){return '<div class="scene'+(sm?' sm'+(sm==="xs"?' xs':''):'')+(pcode?' pv':'')+(img==="s3-wadah"?' dish':'')+'">'+art(img,"Meja makan","wide",null,fb,pcode)+hots+'</div>'}
 function hotspots(near,far){return '<button class="hot near" '+near+' aria-label="Makanan dekat anak"></button><button class="hot far" '+far+' aria-label="Makanan dekat orang tua"></button>'}
 /* Urutan gambar di baki diacak (tidak pernah sama dengan urutan benar) dan tetap stabil selama aktivitas berlangsung. */
 function trayOrder(n){if(!state.trayOrder||state.trayOrder.length!==n){let o;do{o=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}}while(n>1&&o.every((v,i)=>v===i));state.trayOrder=o}return state.trayOrder}
+/* Urutan tampil pilihan diacak per aktivitas/langkah (jawaban benar tidak selalu di kiri), stabil selama aktivitas berlangsung. Atribut data-choice tetap memakai indeks asli. */
+function choiceOrder(n,key){if(n<2)return Array.from({length:n},(_,i)=>i);state.ord=state.ord||{};if(!state.ord[key]||state.ord[key].length!==n){const o=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}state.ord[key]=o}return state.ord[key]}
 function sequenceUI(d,id){const list=d[2],tidy=d[4]==="tidy",codes=SEQ_ART[id];
  const names=tidy?["Tempat piring","Tempat gelas","Tempat sendok"]:list.map((_,i)=>"Urutan "+(i+1));
  const slots=list.map((_,i)=>{const v=state.sequence[i];return '<button type="button" class="slot '+(tidy?"m"+i+" ":"")+(v!==undefined?"filled":"")+'" data-slot="'+i+'" aria-label="'+names[i]+'">'+(v!==undefined?art(codes[v],list[v])+'<span class="cap">'+esc(list[v])+'</span>':'<span class="n">'+(i+1)+'</span><span class="cap">'+(tidy?names[i]:"")+'</span>')+'</button>'}).join("");
@@ -157,7 +159,7 @@ function preMealUI(){const c=isDone(),b=state.bismillahSelected||c,a=state.audio
  row(c,'<button class="btn sm" data-action="start-meal" '+(a?"":"disabled")+'>Mulai makan</button>')+
  '<p class="hint-note">'+(a?"Bacaan selesai. Kamu siap mulai makan!":b?"Dengarkan bacaan sampai selesai.":"Pilih Bismillah terlebih dahulu.")+'</p></div>'}
 function duaCards(){return '<div class="dua-cards"><div class="dcard"><p class="arabic" dir="rtl" lang="ar" style="margin:0">'+dua.ar+'</p></div><div class="dcard"><p class="lat">'+dua.latin+'</p><p class="idn">'+dua.meaning+'</p></div></div><p class="dua-src">Doa setelah makan • Jami’ at-Tirmidzi 3458</p>'}
-function handChoice(codes){return '<div class="choices c2 compact"><button class="choice" data-stepchoice="0">'+art(codes[0],"Tangan kiri")+'<span class="lab">Tangan kiri</span></button><button class="choice" data-stepchoice="1">'+art(codes[1],"Tangan kanan")+'<span class="lab">Tangan kanan</span></button></div>'}
+function handChoice(codes){const B=["Tangan kiri","Tangan kanan"];return '<div class="choices c2 compact">'+choiceOrder(2,"h"+state.step).map(i=>'<button class="choice" data-stepchoice="'+i+'">'+art(codes[i],B[i])+'<span class="lab">'+B[i]+'</span></button>').join("")+'</div>'}
 function playUI(d,id){const t=d[4];
  if(t==="dua-audio")return duaCards()+audioBtn("");
  if(t==="dua-choice")return audioBtn("")+'<p class="hint-note">'+(state.audioHeard?"Sekarang pilih doa yang tadi kamu dengarkan.":"Dengarkan doa terlebih dahulu, ya.")+'</p>'+choicesUI(d,id,true);
@@ -169,7 +171,7 @@ function playUI(d,id){const t=d[4];
  if(t==="two-step")return state.step===0?'<p class="hint-note">Tantangan 1 dari 2</p>'+handChoice(["a06-kiri","a06-kanan"]):'<p class="hint-note">Tantangan 2 dari 2: pilih makanan terdekat.</p>'+sceneUI("s3-wadah","../mockups/mockup-11.jfif",hotspots('data-stepchoice="1"','data-stepchoice="0"'),"sm");
  if(t==="sequence"||t==="tidy")return sequenceUI(d,id);
  if(t==="sequence4"){const s=Math.min(state.step,3),T=SIP[s];return '<div class="sipbox s'+s+'"><div class="stepbar">'+SIP.map((_,i)=>'<i class="'+(i<s?"done":i===s?"on":"")+'"></i>').join("")+'</div>'+art("a18-"+(s+1),T[0],"",'<span class="glass" style="--w:'+SIP_WATER[s]+'%"></span>')+'<h3>'+T[0]+'</h3><p class="hint-note">'+T[1]+'</p><button class="btn" data-sipstage="next">'+(s===3?"Selesai minum":"Lanjut")+'</button></div>'}
- if(t==="challenge4"){const T=CHAL[Math.min(state.step,3)];return '<div class="ch"><div class="stepbar">'+CHAL.map((_,i)=>'<i class="'+(i<state.step?"done":i===state.step?"on":"")+'"></i>').join("")+'</div>'+art(T[3],CHL[Math.min(state.step,3)])+'<h3>'+T[0]+'</h3><div class="choices c2 compact"><button class="choice txt" data-stepchoice="1"><span class="lab">'+T[1]+'</span></button><button class="choice txt" data-stepchoice="0"><span class="lab">'+T[2]+'</span></button></div></div>'}
+ if(t==="challenge4"){const T=CHAL[Math.min(state.step,3)];return '<div class="ch"><div class="stepbar">'+CHAL.map((_,i)=>'<i class="'+(i<state.step?"done":i===state.step?"on":"")+'"></i>').join("")+'</div>'+art(T[3],CHL[Math.min(state.step,3)])+'<h3>'+T[0]+'</h3><div class="choices c2 compact">'+choiceOrder(2,"q"+state.step).map(i=>'<button class="choice txt" data-stepchoice="'+(1-i)+'"><span class="lab">'+T[1+i]+'</span></button>').join("")+'</div></div>'}
  return choicesUI(d,id)}
 function simExtra(d){ /* aktivitas 7: pilih tangan lalu ambil makanan */
  return state.step===0?'<p class="hint-note">Pilih tangan yang akan digunakan untuk mengambil makanan.</p>'+handChoice(["a06-kiri","a06-kanan"]):'<p class="hint-note">Bagus! Sekarang ambil makanan dengan tangan kanan.</p><button class="btn" data-action="simulate-pick">Ambil makanan</button>'}
