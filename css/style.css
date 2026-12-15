@@ -135,7 +135,7 @@ button:disabled{cursor:not-allowed}
 .choice:disabled{opacity:.55;filter:saturate(.6)}
 .choice.right{background:linear-gradient(#EAFBEF,#CBF0D8);box-shadow:0 0 0 5px var(--ok),0 8px 0 5px rgba(47,143,91,.35)}
 .choice.wrong{background:linear-gradient(#FFF0EA,#F9D6C9);animation:shake .4s}
-.choices .art{max-height:min(34vh,300px);width:auto;max-width:100%;aspect-ratio:1/1;margin:0 auto}
+.choices .art{--am:min(34vh,300px);width:min(100%,var(--am));aspect-ratio:1/1;margin:0 auto}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .sample{padding:10px 36px;border-radius:var(--r);background:linear-gradient(#FFF9EA,#F4E6C8);box-shadow:0 0 0 5px var(--orange),0 0 0 8px #fff,0 9px 0 6px rgba(217,130,42,.3)}
 .sample .arabic{font-size:clamp(34px,7vmin,64px)}
@@ -203,10 +203,10 @@ button:disabled{cursor:not-allowed}
  radial-gradient(circle,#F4B7B0 0 6px,transparent 7px) 14% 20%/auto no-repeat,radial-gradient(circle,#9CCBE3 0 7px,transparent 8px) 82% 26%/auto no-repeat,radial-gradient(circle,var(--yellow) 0 6px,transparent 7px) 24% 70%/auto no-repeat,radial-gradient(circle,#3DB8B0 0 6px,transparent 7px) 76% 74%/auto no-repeat}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:landscape) and (max-height:460px){
- .title{font-size:clamp(20px,6vmin,30px)}.btn{min-height:46px;padding:8px 24px;font-size:18px}.round{width:50px;height:50px}.choices .art{max-height:30vh}.dua-cards{gap:6px}.dcard{padding:6px 14px}.narr{min-height:36px;padding:4px 14px}.a-top{padding-top:6px}}
+ .title{font-size:clamp(20px,6vmin,30px)}.btn{min-height:46px;padding:8px 24px;font-size:18px}.round{width:50px;height:50px}.choices .art{--am:30vh}.dua-cards{gap:6px}.dcard{padding:6px 14px}.narr{min-height:36px;padding:4px 14px}.a-top{padding-top:6px}}
 .scene.fb .hot{min-height:0}.scene.fb .hot.near{left:30%;top:47%;width:44%;height:14%}.scene.fb .hot.far{left:34%;top:31%;width:40%;height:14%}
 .slot .cap{text-align:center}.slot.filled .cap{font-size:12px}
-.scene.sm{--h:min(33vh,330px)}.choices.compact .art{max-height:15vh}.choices.compact .choice{min-height:0;gap:6px}
+.scene.sm{--h:min(33vh,330px)}.choices.compact .art{--am:15vh}.choices.compact .choice{min-height:0;gap:6px}
 @media (orientation:portrait){.screen{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none}}
 .choices.compact .choice.txt{min-height:0;padding:12px 16px}.ch .art{max-width:min(18vh,170px)}
 .choice.txt .lab.arabic.long{font-size:clamp(22px,3.6vmin + 6px,40px);line-height:1.7}@media (max-width:700px){.choices.stack{grid-template-columns:1fr!important}}
@@ -243,3 +243,6 @@ button:disabled{cursor:not-allowed}
  .board .slots.mat{flex:none;width:min(46vw,calc(36vh*1.778))}
  .board .slots.mat .slot{height:auto}
 }
+/* aktivitas 7 langkah 1: adegan lebih kecil agar dua pilihan tangan muat tanpa menggulir */
+.scene.xs{--h:min(20vh,200px)}
+@media (orientation:portrait){.scene.pv.xs{width:min(56vw,22vh,240px)}}

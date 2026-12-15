@@ -45,6 +45,11 @@ async def layout_check(pg,tag,log):
       const body=document.querySelector('.a-body');if(body&&body.scrollHeight>body.clientHeight+2&&H>420)o.push('a-body-bergulir');
       return o}""")
     if r: log.append((tag,r))
+async def img_check(pg,tag,log):
+    """Gambar yang ada di DOM harus terunduh dan tampil dengan ukuran nyata (bukan 0px)."""
+    r=await pg.evaluate("""()=>{const o=[];document.querySelectorAll('.art img,.scene img').forEach(i=>{const b=i.getBoundingClientRect();const n=(i.getAttribute('src')||'').split('/').pop();
+      if(i.complete&&i.naturalWidth===0)o.push('gambar-gagal:'+n);else if(b.width<8||b.height<8)o.push('gambar-nol:'+n)});return o}""")
+    if r: log.append((tag,r))
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); allok=True
@@ -63,7 +68,7 @@ async def main():
                 for a in range(5):
                     i=m*5+a; await layout_check(pg,f'akt{i+1}',lay)
                     if a in (0,) or i in (2,3,5,6,8,11,17,19,24): await shot(f'akt{i+1:02d}')
-                    await solve(pg,i,lay); await pg.wait_for_timeout(40)
+                    await img_check(pg,f'akt{i+1}',lay); await solve(pg,i,lay); await pg.wait_for_timeout(40); await img_check(pg,f'akt{i+1}-akhir',lay)
                     dis=await pg.evaluate("document.querySelector('[data-action=next]').disabled")
                     if dis: lay.append((f'akt{i+1}','LANJUTKAN-tetap-nonaktif'))
                     
