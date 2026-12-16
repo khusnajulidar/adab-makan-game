@@ -618,7 +618,11 @@ Aktivitas 5 (`Ayo Mulai Makan!`) mempunyai urutan interaksi tersendiri: pilih Bi
 Sebelum integrasi Aktivitas 5, perlu akses visual langsung ke mockup 07 untuk mengukur lokasi tombol/area Bismillah, audio, dan mulai makan. Setelah posisi diketahui, buat hotspot transparan terpisah dengan label aksesibel dan pastikan state disabled/enabled mengikuti urutan belajar. Jangan gunakan perkiraan posisi tombol.
 
 ## s3-wadah (Misi 2, aktivitas 9): gambar pengganti sementara
-Gambar saat ini adalah pengganti buatan kode: baki nasi kebuli ayam (foto referensi pengguna) ditempel ke meja. Isi wadah bersama sudah seragam, sehingga tidak ada kesan hanya boleh mengambil sayur. Untuk versi akhir bergaya 3D pastel, ganti `assets/images/s3-wadah.webp` (1344x756, nama sama).
+Gambar saat ini: baki nasi kebuli ayam hasil Gemini (dipotong dari gambar pengguna) ditempel ke gambar meja lama. Isi wadah bersama sudah seragam, sehingga tidak ada kesan hanya boleh mengambil sayur. Untuk versi akhir bergaya 3D pastel, ganti `assets/images/s3-wadah.webp` (1344x756, nama sama).
 
 Prompt Gemini (lampirkan foto kebuli sebagai referensi bentuk makanan):
 "Pastel 3D clay-style children's illustration, top-down 3/4 view of a round light-wood toddler table. A small girl in a teal hijab sits at the far side with both hands resting on the table; at the near edge two small child hands rest on the table. In the middle of the table: ONE large round shared platter filled uniformly with golden-yellow rice and roasted chicken pieces, garnished with tomato slices, onion rings and green chili (like the attached reference), no separate compartments and no vegetables. In front of the child: an empty pastel striped plate and a small spoon. Soft warm light, cream-beige background, rounded forms, no text. 16:9."
+
+## m2 (kartu Misi 2, makan dengan tangan kanan): perlu gambar baru
+Gambar lama: bagian cekung sendok menghadap ke bawah. Dibalik kiri-kanan malah terlihat tangan kiri, jadi dikembalikan ke aslinya. Perlu gambar baru dari Gemini, 512x512 atau 1:1, nama `assets/images/m2.webp`.
+Prompt: "Pastel 3D clay-style close-up of a toddler's RIGHT hand (thumb on the left side of the handle as seen from the viewer, hand coming in from the bottom-right) holding a pink polka-dot spoon by its handle. The spoon bowl (the concave scoop) faces UP, pointing to the upper-left, shallow scoop visible from above. Soft cream-yellow background, rounded forms, no text."
