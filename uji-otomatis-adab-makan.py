@@ -42,7 +42,7 @@ async def layout_check(pg,tag,log):
       if(document.documentElement.scrollWidth>W+1)o.push('luapan-x');
       const s=document.querySelector('.screen');const sb=s.getBoundingClientRect();
       document.querySelectorAll('.a-nav button,.a-top .pill,#feedback').forEach(e=>{const b=e.getBoundingClientRect();if(b.bottom>H+1||b.right>W+1||b.left<-1)o.push('luar-layar:'+(e.dataset.action||e.id||e.className))});
-      const body=document.querySelector('.a-body');if(body&&body.scrollHeight>body.clientHeight+2&&H>420)o.push('a-body-bergulir');
+      const body=document.querySelector('.a-body');if(body&&body.scrollHeight>body.clientHeight+2&&H>=360)o.push('a-body-bergulir');
       return o}""")
     if r: log.append((tag,r))
 async def img_check(pg,tag,log):
