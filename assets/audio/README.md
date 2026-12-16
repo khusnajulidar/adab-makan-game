@@ -95,3 +95,6 @@ Untuk setiap file final, catat:
 - Status: belum diperiksa / perlu revisi / disetujui untuk integrasi.
 
 Jangan mengintegrasikan audio bacaan atau audio berlisensi yang statusnya belum jelas ke versi publik.
+
+## 3. Efek suara (sfx) — SUDAH TERPASANG
+Dibuat dengan sintesis kode (tanpa sampel pihak lain, jadi bebas lisensi): `sfx/sentuh.mp3` (pop lembut, 0,18 dtk, tiap tombol biasa dan jawaban salah), `sfx/jawaban-benar.mp3` (tiga lonceng naik, 0,9 dtk, narasi pujian menyusul ±0,4 dtk kemudian), `sfx/misi-selesai.mp3` (arpeggio dan akor, 2,8 dtk, narasi menyusul ±1,1 dtk kemudian). Volume pemutaran 0,55 dan tanpa buzzer. Bisa diganti dengan berkas lain bernama sama.

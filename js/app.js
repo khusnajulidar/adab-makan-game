@@ -96,7 +96,10 @@ function narrateOptions(id,k,tok){const seq=optSeq(id);
  const miss=()=>{if(activeNarration===a)activeNarration=null;setTimeout(next,1800)};
  a.addEventListener("ended",next);a.addEventListener("error",miss);a.play().catch(miss)}
 function stopAll(){optTok++;glowOpt(-1);stopOne(activeAudio);stopOne(activeNarration);stopOne(activeFeedback);activeAudio=activeNarration=activeFeedback=null;state.audioPlaying=false;state.narrationPlaying=false}
-function playFeedback(kind){const f=FB_AUDIO[kind];if(!f)return;optTok++;glowOpt(-1);stopOne(activeAudio);activeAudio=null;state.audioPlaying=false;stopOne(activeNarration);activeNarration=null;state.narrationPlaying=false;paintNarr();stopOne(activeFeedback);const a=new Audio(f);activeFeedback=a;a.addEventListener("ended",()=>{if(activeFeedback===a)activeFeedback=null});a.addEventListener("error",()=>{if(activeFeedback===a)activeFeedback=null});a.play().catch(()=>{if(activeFeedback===a)activeFeedback=null})}
+function playFeedback(kind){const f=FB_AUDIO[kind];if(!f)return;optTok++;glowOpt(-1);stopOne(activeAudio);activeAudio=null;state.audioPlaying=false;stopOne(activeNarration);activeNarration=null;state.narrationPlaying=false;paintNarr();stopOne(activeFeedback);const a=new Audio(f);activeFeedback=a;a.addEventListener("ended",()=>{if(activeFeedback===a)activeFeedback=null});a.addEventListener("error",()=>{if(activeFeedback===a)activeFeedback=null});const sf=SFX_FOR[kind],lag=sf?SFX_LAG[sf]:0;if(sf)sfx(sf);const go=()=>{if(activeFeedback!==a)return;a.play().catch(()=>{if(activeFeedback===a)activeFeedback=null})};if(lag)setTimeout(go,lag);else go()}
+/* Efek suara singkat dan lembut (tanpa buzzer). Gagal memuat/diputar tidak mengganggu permainan. */
+const SFX_FOR={benar:"jawaban-benar",cobaLagi:"sentuh",misiSelesai:"misi-selesai",permainanSelesai:"misi-selesai"},SFX_LAG={"jawaban-benar":420,"misi-selesai":1100,"sentuh":0};
+function sfx(n){try{const a=new Audio("./assets/audio/sfx/"+n+".mp3");a.volume=.55;a.play().catch(()=>{})}catch(e){}}
 function playNarration(){
  stopOne(activeFeedback);activeFeedback=null;
  if(activeNarration){if(state.narrationPlaying){activeNarration.pause();state.narrationPlaying=false;paintNarr()}else activeNarration.play().then(()=>{state.narrationPlaying=true;paintNarr()}).catch(()=>say("Audio petunjuk belum dapat dilanjutkan.","bad"));return}
@@ -240,7 +243,7 @@ function endDrag(e){
  else d.from.classList.remove("drag")}
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 
-ROOT.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const ds=b.dataset;
+ROOT.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const ds=b.dataset;if(ds.choice===undefined&&ds.stepchoice===undefined&&!ds.hot&&!b.classList.contains("hot"))sfx("sentuh");
  if(ds.action){switch(ds.action){
   case"start":case"instructions":go("instructions");break;case"home":go("home");break;case"map":go("map");break;
   case"previous":state.activity=Math.max(0,state.activity-1);go("activity");break;

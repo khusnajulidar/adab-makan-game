@@ -122,3 +122,5 @@ Catatan: tautan gambar pratinjau memakai alamat lengkap `https://khusnajulidar.g
 3. Lengkapi catatan pemeriksaan bacaan Arab (A3).
 4. Bila ingin, ganti gambar B1.
 5. Uji di HP atau tablet sungguhan: seret-lepas, suara, dan ukuran sentuh.
+
+**Efek suara (A5):** SELESAI, 3 berkas di `assets/audio/sfx/` (sentuh, jawaban-benar, misi-selesai) dibuat dengan kode dan sudah terpasang di gim.
