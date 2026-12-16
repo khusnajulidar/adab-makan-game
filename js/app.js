@@ -127,7 +127,7 @@ function render(){({home,instructions,map,activity:renderActivity,"mission-done"
 const shell=(cls,inner,deco="stars-deco")=>{ROOT.innerHTML='<section class="screen '+cls+'">'+(deco?'<span class="'+deco+'"></span>':"")+inner+'</section>';if(state.glow>=0)glowOpt(state.glow)};
 const backBtn=(action,label="Kembali")=>'<button class="round" data-action="'+action+'" aria-label="'+label+'">'+I.back+'</button>';
 
-function home(){shell("bg-g1",'<div class="home"><div class="home-text"><h1 class="logo">P’Nata</h1><p class="sub">Yuk Belajar<br>Adab Makan</p><p class="small">Untuk anak usia 3–4 tahun</p></div><div class="home-cta"><button class="btn" data-action="start">Mulai</button></div></div>')}
+function home(){shell("bg-g1",'<div class="home"><div class="home-text"><h1 class="logo"><img src="assets/images/logo-pnata.webp" alt="P’Nata" width="637" height="268"></h1><p class="sub">Yuk Belajar<br>Adab Makan</p><p class="small">Untuk anak usia 3–4 tahun</p></div><div class="home-cta"><button class="btn" data-action="start">Mulai</button></div></div>')}
 function instructions(){shell("bg-g2",'<div class="a-top">'+backBtn("home")+'</div><div class="finish"><h2 class="title teal">Yuk, bermain sambil belajar!</h2><p class="lead">Sentuh dan pilih jawaban yang tepat. Tidak apa-apa jika belum tepat, kamu boleh mencoba lagi.</p><div class="choices c2" style="max-width:560px"><div class="choice txt">Sentuh dan pilih</div><div class="choice txt">Kumpulkan bintang</div></div><button class="btn" data-action="map">Lihat peta misi</button></div>')}
 function map(){
  const cards=missions.map((m,i)=>{const done=progress.completedMissions.includes(i),open=progress.unlockedMissions.includes(i);

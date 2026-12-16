@@ -277,3 +277,6 @@ button:disabled{cursor:not-allowed}
  .scene{--h:min(27vh,380px)}
  .a-play{padding-bottom:0}.a-body{gap:2px}
 }
+
+/* Halaman depan: logo lebar P'Nata (gambar transparan) menggantikan teks. */
+.logo img{display:block;width:clamp(190px,44vmin,440px);height:auto;filter:drop-shadow(0 6px 10px rgba(107,74,50,.25))}
