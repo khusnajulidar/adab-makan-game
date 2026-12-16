@@ -13,7 +13,7 @@ Tanda: **[WAJIB]** agar sesuai keputusan Anda, **[DISARANKAN]** menaikkan mutu, 
 
 ## A. Audio
 
-**Status 16 Desember 2026, 08:30:** 25 narasi dan 4 umpan balik suara laki-laki sudah terunggah, saya konversi dari WAV ke MP3 (mono, 64 kbps), pangkas hening di ujung, dan seragamkan volume sekitar −20 dB. Semua berkas dimuat dengan benar di browser. **Belum ada di repo, 14 berkas:** `aktivitas-11-pilihan-1.MP3`, `aktivitas-11-pilihan-2.MP3`, dan 12 berkas `aktivitas-20-langkah-N-soal/benar/salah.MP3` (N = 1 sampai 4). Selama belum ada, tombol hanya menyala sekitar 2 detik tanpa suara.
+**Status 16 Desember 2026, 10:00:** semua audio narasi sudah lengkap dan terpasang: 25 narasi aktivitas, 4 umpan balik, 2 narasi pilihan aktivitas 11, dan 12 narasi Tantangan Adab (aktivitas 20), semuanya suara laki-laki. Berkas WAV yang diunggah dikonversi ke MP3 (mono, 64 kbps), hening di ujung dipangkas, dan volume diseragamkan sekitar −20 dB. Yang tersisa di bagian A hanya catatan pemeriksaan bacaan Arab (A3) dan efek suara opsional (A5).
 
 ### A1. [WAJIB bila suara laki-laki jadi dipakai] Buat ulang 29 narasi dan umpan balik
 Semua naskah ada di `assets/audio/NASKAH-REKAMAN.md`, dan kotak centang per berkas ada di `assets/audio/CHECKLIST-NARASI-SUARA-LAKI-LAKI.md`.
