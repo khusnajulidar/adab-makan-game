@@ -26,5 +26,21 @@
     <div class="loading">Menyiapkan petualangan…</div>
   </main>
   <script src="./js/app.js" defer></script>
+<script>
+/* Mode offline: daftarkan service worker; tampilkan kabar singkat saat pertama kali siap. */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const pertama=!navigator.serviceWorker.controller;
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.ready.then(()=>{
+      if(!pertama)return;
+      const t=document.createElement('div');t.setAttribute('role','status');
+      t.textContent='✓ Siap dimainkan tanpa internet';
+      t.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#173f3a;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 4px 14px #0004;pointer-events:none;transition:opacity .5s';
+      document.body.append(t);setTimeout(()=>t.style.opacity=0,3200);setTimeout(()=>t.remove(),3800);
+    }).catch(()=>{});
+  });
+}
+</script>
 </body>
 </html>
